@@ -7,400 +7,89 @@
 <title>Japan Oct 2026 — Trip Companion</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{
-  --bg:#1a1a2e;--bg2:#16213e;--card:rgba(255,255,255,0.05);--card-border:rgba(255,255,255,0.08);
-  --text:#c8bfb0;--text2:#a09888;--text3:#706858;--heading:#f5e6d0;--red:#c0392b;
-  --red-glow:rgba(192,57,43,0.3);--badge-bg:rgba(192,57,43,0.15);--badge-text:#e88;
-  --toggle-bg:rgba(255,255,255,0.1);--section-bg:rgba(255,255,255,0.03);--divider:rgba(255,255,255,0.06);
-}
-[data-theme="light"]{
-  --bg:#f4f1ec;--bg2:#e8e4de;--card:rgba(0,0,0,0.03);--card-border:rgba(0,0,0,0.08);
-  --text:#555;--text2:#888;--text3:#aaa;--heading:#2c3e50;
-  --red-glow:rgba(192,57,43,0.12);--badge-bg:rgba(192,57,43,0.1);--badge-text:#a33;
-  --toggle-bg:rgba(0,0,0,0.06);--section-bg:rgba(0,0,0,0.02);--divider:rgba(0,0,0,0.06);
-}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
-
-/* ── MAP SECTION ── */
-.map-section{position:relative;width:100%;height:75vh;min-height:350px;max-height:600px;overflow:hidden}
-#map{width:100%;height:100%;z-index:1}
-
-/* Disable map scroll zoom so page scrolls normally */
-.leaflet-container{touch-action:pan-x pan-y}
-
-/* Top bar */
-.top-bar{position:absolute;top:0;left:0;right:0;z-index:800;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(180deg,rgba(0,0,0,0.55) 0%,transparent 100%);pointer-events:none}
-.top-bar>*{pointer-events:auto}
-.brand{display:flex;align-items:center;gap:8px}
-.brand .k{font-size:20px;color:#c0392b}
-.brand h1{font-size:14px;font-weight:700;color:#f5e6d0;text-shadow:0 1px 4px rgba(0,0,0,0.5)}
-.brand .sub{font-size:8px;color:rgba(255,255,255,0.6);letter-spacing:1.5px;text-transform:uppercase}
-.theme-btn{background:rgba(0,0,0,0.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:16px;color:#fff}
-
-/* Bottom overlay on map */
-.map-bottom{position:absolute;bottom:0;left:0;right:0;z-index:800;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,0.65) 0%,transparent 100%);padding:50px 14px 12px}
-.map-bottom>*{pointer-events:auto}
-
-.stop-bar{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:8px 10px}
-.si-nav{width:36px;height:36px;border-radius:10px;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:14px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .2s}
-.si-nav:hover{background:rgba(255,255,255,0.2)}
-.si-nav:disabled{opacity:0.25;cursor:default}
-.si-center{flex:1;text-align:center;min-width:0}
-.si-num{font-size:10px;font-weight:700;color:#c0392b;letter-spacing:1px}
-.si-name{font-size:17px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.si-meta{font-size:10px;color:rgba(255,255,255,0.55);margin-top:1px}
-
-.pills{display:flex;gap:5px;justify-content:center;margin-top:8px;flex-wrap:wrap}
-.pill{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.2);cursor:pointer;border:none;padding:0;transition:all .2s}
-.pill.active{background:#c0392b;width:24px;border-radius:5px}
-.pill.opt{width:8px;height:8px;border:1px dashed rgba(255,255,255,0.3);background:transparent}
-.pill.opt.active{background:rgba(192,57,43,0.5);border-color:#c0392b}
-
-/* ── DETAIL PANEL ── */
-.detail-panel{background:var(–bg);position:relative;z-index:5}
-#detailAnchor{position:relative;top:-20px}
-.detail{padding:0 14px 40px;max-width:640px;margin:0 auto}
-
-.detail-header{padding:20px 0 6px}
-.dh-title{font-size:24px;font-weight:700;color:var(–heading)}
-.dh-title span{font-weight:300;color:var(–text2);font-size:17px;margin-left:6px}
-.dh-meta{font-size:11px;color:var(–text2);margin-top:3px}
-.dh-badge{display:inline-block;padding:4px 10px;border-radius:6px;background:var(–badge-bg);color:var(–badge-text);font-size:11px;font-weight:600;margin-top:6px}
-
-/* Hero image */
-.hero-img{width:100%;height:180px;object-fit:cover;border-radius:12px;margin:12px 0 8px;background:var(–bg2)}
-
-.detail-desc{font-size:13px;color:var(–text);line-height:1.65;padding:8px 0 14px}
-
-.section{background:var(–section-bg);border:1px solid var(–card-border);border-radius:10px;margin-bottom:10px;overflow:hidden}
-.section-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(–text2);padding:10px 14px 6px;display:flex;align-items:center;gap:6px}
-.section-title .emoji{font-size:14px}
-.section-row{padding:8px 14px;border-top:1px solid var(–divider);font-size:12px;color:var(–text);line-height:1.5}
-.section-row:first-of-type{border-top:none}
-.section-row b{color:var(–heading);font-weight:600}
-.section-row .cost{color:var(–badge-text);font-weight:600;float:right}
-.highlights{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 14px 12px}
-.hl-item{font-size:11px;color:var(–text);line-height:1.4;padding:6px 8px;background:var(–card);border-radius:6px}
-.hl-item b{color:var(–heading);display:block;font-size:11px;margin-bottom:2px}
-.tip-box{margin:8px 0;padding:10px 14px;border-radius:8px;background:var(–badge-bg);border-left:3px solid var(–red);font-size:12px;color:var(–text);line-height:1.5}
-.tip-box b{color:var(–heading)}
-
-.bottom-nav{display:flex;gap:8px;padding:16px 0 8px;justify-content:center}
-.bn-btn{padding:10px 20px;border-radius:10px;border:1px solid var(–card-border);background:var(–card);color:var(–heading);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
-.bn-btn:hover{background:var(–red-glow);border-color:var(–red)}
-.bn-btn.primary{background:var(–red);color:#fff;border-color:var(–red)}
-
-/* Back to map button */
-.map-btn{display:block;text-align:center;padding:10px;margin:8px 0;font-size:12px;color:var(–red);cursor:pointer;font-weight:600;letter-spacing:0.5px}
-
-/* Leaflet popup */
-.leaflet-popup-content-wrapper{background:rgba(20,20,40,0.95)!important;color:#f5e6d0!important;border-radius:12px!important;border:1px solid rgba(192,57,43,0.3)!important;box-shadow:0 8px 30px rgba(0,0,0,0.5)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
-[data-theme=“light”] .leaflet-popup-content-wrapper{background:rgba(255,255,255,0.95)!important;color:#2c3e50!important;border:1px solid rgba(0,0,0,0.1)!important}
-.leaflet-popup-tip{background:rgba(20,20,40,0.95)!important}
-[data-theme=“light”] .leaflet-popup-tip{background:rgba(255,255,255,0.95)!important}
-.leaflet-popup-content{margin:0!important;font-family:inherit!important;font-size:12px!important;line-height:1.5!important;padding:0!important}
-.leaflet-control-zoom a{background:rgba(0,0,0,0.5)!important;color:#fff!important;border-color:rgba(255,255,255,0.1)!important}
-.leaflet-control-attribution{background:rgba(0,0,0,0.4)!important;color:rgba(255,255,255,0.4)!important;font-size:8px!important}
-.leaflet-control-attribution a{color:rgba(255,255,255,0.5)!important}
-
-/* Popup card */
-.pc{width:240px;overflow:hidden}
-.pc-img{width:100%;height:100px;object-fit:cover;display:block}
-.pc-body{padding:10px 12px 12px}
-.pc-t{font-size:15px;font-weight:700;color:var(–heading)}
-[data-theme=“light”] .pc-t{color:#2c3e50}
-.pc-s{font-size:10px;color:var(–text2);margin-top:2px}
-.pc-d{font-size:11px;color:var(–text);margin-top:5px;line-height:1.4}
-[data-theme=“light”] .pc-d{color:#555}
-.pc-btn{display:block;width:100%;margin-top:8px;padding:7px;background:var(–red);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center}
-.pc-btn:hover{opacity:0.9}
-
-/* Travel time labels on map */
-.travel-label{background:rgba(0,0,0,0.6);color:rgba(255,255,255,0.8);font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;white-space:nowrap;border:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-[data-theme=“light”] .travel-label{background:rgba(255,255,255,0.85);color:#555;border-color:rgba(0,0,0,0.1)}
-
-footer{text-align:center;padding:12px 16px 28px;font-size:9px;color:var(–text3);background:var(–bg)}
+:root{--bg:#1a1a2e;--bg2:#16213e;--card:rgba(255,255,255,0.04);--card-border:rgba(255,255,255,0.07);--text:#c8bfb0;--text2:#a09888;--text3:#706858;--heading:#f5e6d0;--red:#c0392b;--red-glow:rgba(192,57,43,0.25);--badge-bg:rgba(192,57,43,0.15);--badge-text:#e88;--toggle-bg:rgba(255,255,255,0.1);--section-bg:rgba(255,255,255,0.025);--divider:rgba(255,255,255,0.06)}
+[data-theme="light"]{--bg:#f5f2ed;--bg2:#e8e4de;--card:rgba(0,0,0,0.02);--card-border:rgba(0,0,0,0.07);--text:#555;--text2:#888;--text3:#bbb;--heading:#2c3e50;--red-glow:rgba(192,57,43,0.1);--badge-bg:rgba(192,57,43,0.08);--badge-text:#a33;--toggle-bg:rgba(0,0,0,0.05);--section-bg:rgba(0,0,0,0.015);--divider:rgba(0,0,0,0.06)}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+.map-section{position:relative;width:100%;height:75vh;min-height:350px;max-height:650px}#map{width:100%;height:100%;z-index:1}.leaflet-container{touch-action:pan-x pan-y}
+.top-bar{position:absolute;top:0;left:0;right:0;z-index:800;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(180deg,rgba(0,0,0,0.65) 0%,rgba(0,0,0,0.3) 50%,transparent 100%);pointer-events:none}.top-bar>*{pointer-events:auto}.brand{display:flex;align-items:center;gap:8px}.brand .k{font-size:20px;color:#c0392b}.brand h1{font-size:14px;font-weight:700;color:#f5e6d0;text-shadow:0 1px 4px rgba(0,0,0,0.6)}.brand .sub{font-size:8px;color:rgba(255,255,255,0.55);letter-spacing:1.5px;text-transform:uppercase}.theme-btn{background:rgba(0,0,0,0.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:16px;color:#fff}
+.map-bottom{position:absolute;bottom:0;left:0;right:0;z-index:800;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,0.7) 0%,transparent 100%);padding:50px 12px 12px}.map-bottom>*{pointer-events:auto}.stop-bar{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,0.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:8px}.si-nav{width:38px;height:38px;border-radius:10px;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:15px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .2s}.si-nav:hover{background:rgba(255,255,255,0.2)}.si-nav:disabled{opacity:0.2;cursor:default}.si-center{flex:1;text-align:center;min-width:0}.si-num{font-size:9px;font-weight:700;color:#c0392b;letter-spacing:1.5px;text-transform:uppercase}.si-name{font-size:18px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.si-meta{font-size:10px;color:rgba(255,255,255,0.5);margin-top:1px}.pills{display:flex;gap:5px;justify-content:center;margin-top:8px}.pill{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.2);cursor:pointer;border:none;padding:0;transition:all .25s}.pill.active{background:#c0392b;width:26px;border-radius:5px}.pill.opt{width:8px;height:8px;border:1px dashed rgba(255,255,255,0.25);background:transparent}.pill.opt.active{background:rgba(192,57,43,0.5);border-color:#c0392b;width:20px;border-radius:4px}
+.detail-panel{background:var(--bg);min-height:60vh}#detailAnchor{height:1px}.detail{padding:0 16px 48px;max-width:640px;margin:0 auto}
+.detail-header{padding:24px 0 12px;border-bottom:1px solid var(--divider);margin-bottom:16px}.dh-eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:4px}.dh-title{font-size:26px;font-weight:700;color:var(--heading);line-height:1.2}.dh-title span{font-weight:300;color:var(--text2);font-size:18px;margin-left:6px}.dh-meta{font-size:12px;color:var(--text2);margin-top:6px;display:flex;gap:12px;flex-wrap:wrap}
+.hero-img{width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:16px;background:var(--bg2)}
+.detail-intro{font-size:14px;color:var(--text);line-height:1.7;margin-bottom:20px}
+.sec{margin-bottom:16px}.sec-head{font-size:13px;font-weight:700;color:var(--heading);margin-bottom:8px;display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--divider)}.sec-head .emoji{font-size:16px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:400px){.grid-2{grid-template-columns:1fr}}.grid-card{padding:10px;background:var(--section-bg);border:1px solid var(--card-border);border-radius:8px}.grid-card b{display:block;font-size:12px;color:var(--heading);margin-bottom:3px;font-weight:600}.grid-card p{font-size:11px;color:var(--text);line-height:1.45;margin:0}
+.list-item{padding:10px 12px;background:var(--section-bg);border:1px solid var(--card-border);border-radius:8px;margin-bottom:6px;font-size:12px;color:var(--text);line-height:1.5}.list-item b{color:var(--heading);font-weight:600}.list-item .tag{float:right;color:var(--badge-text);font-weight:600;font-size:11px}
+.tip-card{padding:12px 14px;background:var(--badge-bg);border-left:3px solid var(--red);border-radius:0 8px 8px 0;margin-bottom:6px;font-size:12px;color:var(--text);line-height:1.5}
+.back-map{display:block;text-align:center;padding:12px;margin:12px 0;font-size:13px;color:var(--red);cursor:pointer;font-weight:600;background:var(--section-bg);border:1px solid var(--card-border);border-radius:10px}.bottom-nav{display:flex;gap:8px;padding:8px 0;justify-content:center}.bn-btn{padding:12px 22px;border-radius:10px;border:1px solid var(--card-border);background:var(--card);color:var(--heading);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}.bn-btn:hover{background:var(--red-glow);border-color:var(--red)}.bn-btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.leaflet-popup-content-wrapper{background:rgba(20,20,40,0.95)!important;color:#f5e6d0!important;border-radius:12px!important;border:1px solid rgba(255,255,255,0.1)!important;box-shadow:0 8px 30px rgba(0,0,0,0.5)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;overflow:hidden!important}[data-theme="light"] .leaflet-popup-content-wrapper{background:rgba(255,255,255,0.96)!important;color:#2c3e50!important;border:1px solid rgba(0,0,0,0.08)!important;box-shadow:0 8px 30px rgba(0,0,0,0.12)!important}.leaflet-popup-tip{background:rgba(20,20,40,0.95)!important}[data-theme="light"] .leaflet-popup-tip{background:rgba(255,255,255,0.96)!important}.leaflet-popup-content{margin:0!important;padding:0!important;font-family:inherit!important}.leaflet-control-zoom a{background:rgba(0,0,0,0.5)!important;color:#fff!important;border-color:rgba(255,255,255,0.08)!important}.leaflet-control-attribution{background:rgba(0,0,0,0.35)!important;color:rgba(255,255,255,0.35)!important;font-size:8px!important}.leaflet-control-attribution a{color:rgba(255,255,255,0.4)!important}
+.pc{width:250px}.pc-img{width:100%;height:110px;object-fit:cover;display:block}.pc-body{padding:10px 12px 12px}.pc-t{font-size:15px;font-weight:700}.pc-s{font-size:10px;color:var(--text2);margin-top:2px}.pc-d{font-size:11px;margin-top:6px;line-height:1.45;opacity:0.8}.pc-btn{display:block;width:100%;margin-top:8px;padding:8px;background:#c0392b;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center}
+.travel-label{background:rgba(0,0,0,0.55);color:rgba(255,255,255,0.85);font-size:10px;font-weight:600;padding:3px 7px;border-radius:4px;white-space:nowrap;border:1px solid rgba(255,255,255,0.08)}[data-theme="light"] .travel-label{background:rgba(255,255,255,0.88);color:#555;border-color:rgba(0,0,0,0.08)}
+footer{text-align:center;padding:12px 16px 32px;font-size:9px;color:var(--text3);background:var(--bg)}
 </style>
-
 </head>
 <body>
-
-<div class="map-section">
-  <div id="map"></div>
-  <div class="top-bar">
-    <div class="brand">
-      <div class="k">日本</div>
-      <div><h1>Japan — Oct 2026</h1><div class="sub">Tokyo → Osaka · 28 Days</div></div>
-    </div>
-    <button class="theme-btn" id="themeBtn">☀️</button>
-  </div>
-  <div class="map-bottom">
-    <div class="stop-bar">
-      <button class="si-nav" id="prevBtn" onclick="nav(-1)">◀</button>
-      <div class="si-center">
-        <div class="si-num" id="siNum"></div>
-        <div class="si-name" id="siName"></div>
-        <div class="si-meta" id="siMeta"></div>
-      </div>
-      <button class="si-nav" id="nextBtn" onclick="nav(1)">▶</button>
-    </div>
-    <div class="pills" id="pills"></div>
-  </div>
-</div>
-
-<div class="detail-panel">
-  <div id="detailAnchor"></div>
-  <div class="detail" id="detail"></div>
-  <footer>Your trip companion · Built with Claude · April 2026</footer>
-</div>
-
+<div class="map-section"><div id="map"></div><div class="top-bar"><div class="brand"><div class="k">日本</div><div><h1>Japan — Oct 2026</h1><div class="sub">Tokyo → Osaka · 28 Days</div></div></div><button class="theme-btn" id="themeBtn">☀️</button></div><div class="map-bottom"><div class="stop-bar"><button class="si-nav" id="prevBtn" onclick="nav(-1)">◀</button><div class="si-center"><div class="si-num" id="siNum"></div><div class="si-name" id="siName"></div><div class="si-meta" id="siMeta"></div></div><button class="si-nav" id="nextBtn" onclick="nav(1)">▶</button></div><div class="pills" id="pills"></div></div></div>
+<div class="detail-panel"><div id="detailAnchor"></div><div class="detail" id="detail"></div></div>
+<footer>Your trip companion · Built with Claude · April 2026</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-
 <script>
-// ── DATA ──
+var imgs={tokyo:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&h=480&fit=crop&q=60',nikko:'https://images.unsplash.com/photo-1578637387939-43c525550085?w=800&h=480&fit=crop&q=60',fuji:'https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?w=800&h=480&fit=crop&q=60',kanazawa:'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?w=800&h=480&fit=crop&q=60',takayama:'https://images.unsplash.com/photo-1576675466969-38eeae4b41f6?w=800&h=480&fit=crop&q=60',shirakawa:'https://images.unsplash.com/photo-1580137189272-c9379f8864fd?w=800&h=480&fit=crop&q=60',kyoto:'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800&h=480&fit=crop&q=60',koyasan:'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=800&h=480&fit=crop&q=60',osaka:'https://images.unsplash.com/photo-1590559899731-a382839e5549?w=800&h=480&fit=crop&q=60',hiroshima:'https://images.unsplash.com/photo-1526481280693-3bfa7568e0f8?w=800&h=480&fit=crop&q=60',arashiyama:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=800&h=480&fit=crop&q=60',kobe:'https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?w=800&h=480&fit=crop&q=60',eiheiji:'https://images.unsplash.com/photo-1504109586057-7a2ae83d1338?w=800&h=480&fit=crop&q=60'};
 var stops=[
-{num:1,name:"Tokyo",jp:"東京",lat:35.6762,lng:139.6503,nights:"5 nights",tag:"Days 1–6",img:"photo-1540959733332-eab4deabeeaf",
-desc:"Your landing point and introduction to Japan. Tokyo layers ancient temples under neon skylines — a city of extremes where a 400-year-old shrine sits next to a robot café. Five nights gives you time to adjust, explore distinct neighbourhoods, and settle into Japan's rhythm.",
-highlights:[{t:"Shinjuku & Shibuya",d:"Neon hubs. Shibuya crossing, Golden Gai izakaya lanes."},{t:"Senso-ji Temple",d:"Tokyo's oldest temple in Asakusa. Best early morning."},{t:"Tsukiji Outer Market",d:"Street food — fresh sushi, tamagoyaki, grilled seafood."},{t:"Meiji Shrine & Harajuku",d:"Forested shrine next to youth fashion epicentre."},{t:"TeamLab Planets",d:"Immersive digital art. Book 2+ weeks ahead."},{t:"Akihabara",d:"Electronics, anime, gaming culture."}],
-food:["Ramen at Fuunji (Shinjuku) — queue is worth it","Sushi at Tsukiji — Daiwa or Sushi Dai","Yakitori under the tracks at Yurakucho","Depachika (dept store basement food halls) — free samples"],
-transport:{arrive:"Narita Express: ¥3,250 (~R350), 60 min. Or Limousine Bus ¥3,200.",local:"Suica/Pasmo IC card at airport. Works everywhere. Charge ¥2,000–3,000.",tips:"Tokyo Metro 24h pass ¥600 (~R65) for unlimited subway."},
-costs:{daily:"¥3,000–5,000 (~R325–540)",beer:"¥500–800 (~R55–85)",meal:"¥800–1,500 (~R85–160)"},
-tips:["Konbini have excellent food — onigiri, bento ¥200–500","Coin lockers at stations: ¥300–600/day","Download Google Maps offline before arrival","Tipping is NOT done — causes confusion"]},
-
-{num:2,name:"Nikko",jp:"日光",lat:36.75,lng:139.5986,nights:"Day trip / 1 night",tag:"Day 6–7",img:"photo-1578637387939-43c525550085",
-desc:"UNESCO World Heritage town in forested mountains. Ornately decorated shrines covered in gold leaf. October brings stunning autumn colours around Lake Chuzenji and Kegon Falls.",
-highlights:[{t:"Toshogu Shrine",d:"Japan's most lavish shrine. Gold leaf, carved monkeys, 500+ sculptures."},{t:"Kegon Falls",d:"97m waterfall. Elevator (¥570) for the best view."},{t:"Lake Chuzenji",d:"Highland lake with October foliage. Boat cruises."},{t:"Shinkyo Bridge",d:"Iconic vermillion bridge at shrine entrance."}],
-food:["Yuba (tofu skin) — Nikko's specialty","Lake trout grilled on sticks near Chuzenji"],
-transport:{arrive:"Tobu Limited Express from Asakusa: ¥3,050 (~R330), 1h 50m.",local:"Nikko World Heritage Pass ¥3,000 — return train + buses.",tips:"Add express surcharge ~¥1,650/way for comfort. Visit mid-week."},
-costs:{daily:"¥2,000–3,000 (~R215–325)"},
-tips:["Nikko All Area Pass ¥8,000 if including Lake Chuzenji","Autumn peak mid-to-late October — perfect timing","Shrine area closes 5pm — arrive early afternoon"]},
-
-{num:3,name:"Mt Fuji",jp:"富士山",lat:35.3606,lng:138.7274,nights:"Day trip / 1 night",tag:"Day 7–8",img:"photo-1490806843957-31f4c9a91c65",
-desc:"Kawaguchiko area offers iconic Fuji views. October means clear skies and autumn colours framing the peak. Overnight stay = sunrise over Fuji from a lakeside onsen.",
-highlights:[{t:"Lake Kawaguchiko",d:"Panoramic Fuji views and lakeside walking trails."},{t:"Chureito Pagoda",d:"Iconic pagoda with Fuji behind. 400 steps — worth it."},{t:"Oshino Hakkai",d:"Crystal-clear spring ponds at Fuji's base."},{t:"Kubota Itchiku Museum",d:"Kimono art museum on the lakeshore. Unexpected gem."}],
-food:["Houtou noodles — thick udon in miso with pumpkin","Fuji spring water — exceptionally clean"],
-transport:{arrive:"Highway bus from Shinjuku: ¥2,200 (~R235), ~2h. Or JR Fuji Excursion: ¥4,530, ~2h.",local:"Kawaguchiko Retro Bus day pass ¥1,500.",tips:"Book bus in advance for autumn. Ryokans with onsen + Fuji view from ¥10,000."},
-costs:{daily:"¥2,500–4,000 (~R270–430)"},
-tips:["Fuji most visible early morning — clouds by afternoon","October is NOT climbing season — viewing trip","Kawaguchiko Music Forest is a quirky gem"]},
-
-{num:4,name:"Kanazawa",jp:"金沢",lat:36.5613,lng:136.6562,nights:"3 nights",tag:"Days 8–11",img:"photo-1617454862393-56b7a858a4c0",
-desc:"Preserved castle town on the Sea of Japan. Escaped wartime bombing — Edo-period geisha quarters, samurai houses, and one of Japan's three great gardens. Food rivals Tokyo at half the price.",
-highlights:[{t:"Kenrokuen Garden",d:"Top 3 garden. October colours extraordinary. ¥320."},{t:"Higashi Chaya",d:"Geisha quarter. Teahouses, gold-leaf ice cream."},{t:"Omicho Market",d:"Fresh market since 1721. Kaisendon from ¥1,500."},{t:"21st Century Museum",d:"'Swimming Pool' installation. Free areas."},{t:"Nagamachi Samurai",d:"Earthen walls, restored residences."},{t:"Kanazawa Castle",d:"Adjacent to Kenrokuen. Free entry."}],
-food:["Kaisendon at Omicho — ¥1,500–2,500","Gold-leaf ice cream at Hakuichi — ¥891","Jibuni — duck stew with wheat gluten","Fukumitsuya brewery — free sake tasting"],
-transport:{arrive:"Hokuriku Shinkansen: Kagayaki ¥14,500 (~R1,560) 2.5h.",local:"Loop Bus day pass ¥800. Or walk — very compact.",tips:"Activate Hokuriku Arch Pass (¥30,000/7 days) here. Covers Tokyo→Kanazawa AND onward to Kyoto."},
-costs:{daily:"¥3,000–5,000 (~R325–540)",beer:"¥400–600",meal:"¥800–2,000"},
-tips:["Compact enough to walk everywhere","D.T. Suzuki Museum — minimalist hidden gem","Rainy days common — bring umbrella","Kenrokuen free before 6am"]},
-
-{num:5,name:"Takayama",jp:"高山",lat:36.1461,lng:137.252,nights:"3 nights",tag:"Days 11–14",img:"photo-1576675466969-38eeae4b41f6",
-desc:"Preserved Edo merchant town in the Japanese Alps. Wooden sake breweries, miso shops, craft stores. Morning markets along the Miyagawa River. Hida beef is exceptional and affordable.",
-highlights:[{t:"Sanmachi Suji",d:"Three streets of wooden merchant houses."},{t:"Miyagawa Morning Market",d:"Riverside market 6am–noon."},{t:"Takayama Jinya",d:"Edo government outpost. ¥430."},{t:"Hida Folk Village",d:"Thatched-roof farmhouse museum. ¥700."},{t:"Sake Breweries",d:"Free tastings on the old streets."}],
-food:["Hida beef sushi — grilled wagyu on rice ¥600–1,000","Beef skewers from street vendors ¥500–800","Mitarashi dango — soy-glazed rice dumplings","7 breweries with free tasting"],
-transport:{arrive:"Nohi Bus from Kanazawa: ¥4,200 (~R450), 2h 15m. Scenic mountain route.",local:"Machinami Bus ¥100/ride. Walk — Old Town 10 min from station.",tips:"Train line has had disruptions. Bus more reliable — book via Japan Bus Online."},
-costs:{daily:"¥2,500–4,000 (~R270–430)",meal:"¥600–1,500"},
-tips:["Morning markets best before 9am","Autumn Festival Oct 9–10 — spectacular but crowded","Green sugidama at breweries = new sake","Evening old town walks — magical, few people after 5pm"]},
-
-{num:6,name:"Shirakawa-go",jp:"白川郷",lat:36.2576,lng:136.9066,nights:"Day trip",tag:"Day 13",img:"photo-1580137189272-c9379f8864fd",
-desc:"UNESCO thatched-roof village (gassho-zukuri) in a mountain valley. Frozen in time — families still live here. October foliage turns the valley into a painting.",
-highlights:[{t:"Ogimachi Village",d:"~60 gassho-zukuri houses. Walk at your pace."},{t:"Shiroyama Viewpoint",d:"15-min walk for the classic bird's-eye photo."},{t:"Wada & Kanda Houses",d:"Largest houses open to visitors."},{t:"Minkaen Museum",d:"26 relocated farmhouses showing crafts."}],
-food:["Gohei-mochi — grilled rice cakes with walnut/miso","River fish grilled on sticks","Hearty soba at village restaurants"],
-transport:{arrive:"Nohi Bus from Takayama: ¥2,800 (~R300), 50 min, hourly.",local:"Everything walkable. 3–4 hours for the village.",tips:"Book return bus ahead — October afternoons fill up. Coin lockers at terminal."},
-costs:{daily:"¥3,000–4,000 (~R325–430)"},
-tips:["Go to observation deck first — #1 photo spot","Avoid weekends in October","Suspension bridge into village is photogenic"]},
-
-{num:7,name:"Kyoto",jp:"京都",lat:35.0116,lng:135.7681,nights:"6 nights",tag:"Days 14–20",img:"photo-1493976040374-85c8e12f0c0e",
-desc:"Japan's cultural capital. Six nights for 2,000+ temples, traditional neighbourhoods, and incredible food. Late October autumn colours in temple gardens — some of Japan's most beautiful scenery.",
-highlights:[{t:"Fushimi Inari",d:"Thousands of torii gates. Go before 7am."},{t:"Kinkaku-ji",d:"Golden Pavilion in mirror pond. ¥500."},{t:"Arashiyama Bamboo",d:"Towering bamboo + Monkey Park + Togetsukyo Bridge."},{t:"Gion District",d:"Geisha quarter. Spot maiko at dusk."},{t:"Nishiki Market",d:"Five-block covered market — Kyoto's kitchen."},{t:"Philosopher's Path",d:"Canal walk. Stunning in autumn."},{t:"Kiyomizu-dera",d:"Hillside temple. Autumn illuminations. ¥400."},{t:"Tea Ceremony",d:"Camellia Garden in Gion is excellent."}],
-food:["Kaiseki ryori — splurge once (¥5,000–15,000)","Matcha everything at Nakamura Tokichi","Yudofu at Nanzen-ji area","Nishiki Market grazing","Obanzai — home-style small plates"],
-transport:{arrive:"From Takayama: bus ¥4,500–6,000, 4.5h. Or train via Nagoya ~4h.",local:"Bus day pass ¥700. Or rent bicycle ~¥1,000/day — best way.",tips:"Randen tram to Arashiyama is scenic. Avoid temples on weekends."},
-costs:{daily:"¥4,000–7,000 (~R430–750)",meal:"¥800–2,000, kaiseki ¥5,000+"},
-tips:["Fushimi Inari at sunrise is magical","Rent a kimono for a day ~¥3,000–5,000","Higashiyama in late afternoon golden hour","Autumn illuminations at Kodai-ji and Eikando","Download Kyoto City Bus app for real-time tracking"]},
-
-{num:8,name:"Koya-san",jp:"高野山",lat:34.2131,lng:135.5835,nights:"2 nights",tag:"Days 20–22",img:"photo-1601823984263-b87b59798b70",
-desc:"Sacred mountaintop monastery with 100+ temples. Shukubo temple stay — vegetarian cuisine, dawn meditation, and Okunoin cemetery by lantern light. The spiritual heart of your trip.",
-highlights:[{t:"Okunoin Cemetery",d:"200,000 tombstones along 2km cedar path. Walk at night."},{t:"Kongobu-ji",d:"Head temple. Japan's largest rock garden. ¥1,000."},{t:"Danjo Garan",d:"Sacred complex with vermillion Konpon Daito."},{t:"Temple Stay",d:"50+ temples with vegetarian cuisine and morning prayers."}],
-food:["Shojin ryori — Buddhist vegetarian. Included with stay.","Gomadofu — sesame tofu, Koya-san's signature."],
-transport:{arrive:"Direct bus from Kyoto: ¥2,500–2,800, 3h 20m (Apr–Nov). Or train via Osaka + Nankai + cable car.",local:"Nankai bus day pass ¥830. Or walk.",tips:"Koyasan Heritage Pass ¥2,860 from Namba — return train + cable car + buses."},
-costs:{daily:"Temple stay ¥10,000–15,000 (~R1,075–1,615) pp incl meals"},
-tips:["Book shukubo months ahead — Ekoin and Fukuchi-in fill fast","Night Okunoin walk is unforgettable","Bring warm layers — 800m altitude, cool October evenings","Bring cash — many places don't take cards","Morning prayers 6–6:30am — set alarm, worth it"]},
-
-{num:9,name:"Osaka",jp:"大阪",lat:34.6937,lng:135.5023,nights:"6 nights",tag:"Days 22–28",img:"photo-1590559899731-a382839e5549",
-desc:"Japan's kitchen and your departure city. Obsessed with food — takoyaki, okonomiyaki, world-class street food. More relaxed than Tokyo with a famous sense of humour.",
-highlights:[{t:"Dotonbori",d:"Neon food strip along the canal."},{t:"Osaka Castle",d:"Castle + museum + autumn park. ¥600."},{t:"Shinsekai",d:"Retro neighbourhood. Cheap kushikatsu."},{t:"Kuromon Market",d:"Fresh market — seafood, fruit, snacks."},{t:"Namba & Shinsaibashi",d:"Shopping arcades."},{t:"Sumiyoshi Taisha",d:"Ancient shrine, uncrowded."}],
-food:["Takoyaki at Wanaka or Kukuru","Okonomiyaki at Mizuno (queue worth it)","Kushikatsu at Daruma in Shinsekai","Yakiniku — incredible Korean BBQ","Ichiran Ramen — solo booth, late-night"],
-transport:{arrive:"From Koya-san: Nankai to Namba ¥930–1,720, 1.5–2h.",local:"Metro day pass ¥820. Amazing Pass ¥2,800 — free entry 50+ attractions.",tips:"To KIX: Nankai Rapit ¥1,450, 50 min from Namba."},
-costs:{daily:"¥3,000–5,000 (~R325–540)",meal:"¥500–1,500 — cheapest major city"},
-tips:["Cheapest food in Japan — eat with abandon","Dotonbori after 7pm is quintessential Osaka","Amazing Pass is incredible value","Shinsekai is gritty and authentic — don't skip","Last night: dinner overlooking Dotonbori river"]}
+{num:1,name:"Tokyo",jp:"東京",lat:35.6762,lng:139.6503,nights:"5 nights",tag:"Days 1–6",imgKey:"tokyo",intro:"Your entry point into Japan. Tokyo is a city of dazzling contrasts — serene 400-year-old shrines tucked between neon-lit skyscrapers, tranquil gardens steps from the world's busiest intersection. Five nights lets you find your rhythm, explore distinct neighbourhoods, and ease into Japanese life before heading west.",highlights:[{t:"Shinjuku & Shibuya",d:"Neon entertainment hubs. Shibuya crossing, Golden Gai izakaya lanes, Kabukicho."},{t:"Senso-ji & Asakusa",d:"Tokyo's oldest temple (645 AD). Nakamise shopping street. Best at dawn."},{t:"Tsukiji Outer Market",d:"Street food paradise — sushi, tamagoyaki, grilled seafood stalls."},{t:"Meiji Shrine & Harajuku",d:"Forested shrine next to youth fashion epicentre."},{t:"TeamLab Planets",d:"Immersive digital art. Book 2–3 weeks ahead."},{t:"Akihabara",d:"Electronics, anime, gaming culture."}],food:[{name:"Fuunji Tsukemen (Shinjuku)",note:"Thick dipping ramen. Queue moves fast. ¥900."},{name:"Tsukiji Outer Market",note:"Graze — sushi, tamagoyaki, uni, grilled scallops. Budget ¥2,000–3,000."},{name:"Yakitori at Yurakucho",note:"Grilled chicken under the railway tracks. Atmospheric and cheap."},{name:"Depachika food halls",note:"Department store basements. Incredible quality, free samples."},{name:"Genki Sushi",note:"Conveyor belt sushi. Solid quality, budget-friendly."}],getting_here:"Narita Express (NEX): ¥3,250 (~R350), 60 min. Or Limousine Bus ¥3,200. From Haneda: monorail or Keikyu Line ¥500–650, 20–30 min.",getting_around:"Suica/Pasmo IC card at the airport — works on all trains, buses, konbini. Tokyo Metro 24h pass ¥600 (~R65) for unlimited subway.",budget:{daily:"¥3,000–5,000 (~R325–540)",meal:"¥800–1,500 (~R85–160)",beer:"¥500–800 (~R55–85)"},tips:["Konbini have excellent food — onigiri, bento ¥150–500","Coin lockers at stations: ¥300–600/day","Download Google Maps offline before arrival","Tipping is NOT done — causes confusion","Rush hour 7:30–9:30am is intense — avoid or embrace"]},
+{num:2,name:"Nikko",jp:"日光",lat:36.75,lng:139.5986,nights:"Day trip / 1 night",tag:"Day 6–7",imgKey:"nikko",intro:"UNESCO World Heritage town in forested mountains north of Tokyo. Toshogu Shrine is arguably Japan's most ornately decorated building — every surface covered in gold leaf and hundreds of carvings. Mid-to-late October is peak autumn colour season at Nikko's elevations.",highlights:[{t:"Toshogu Shrine",d:"Mausoleum of Tokugawa Ieyasu. 500+ sculptures, famous 'See No Evil' monkeys. ¥1,300."},{t:"Kegon Falls",d:"97m waterfall. Elevator (¥570) to the base for full effect."},{t:"Lake Chuzenji",d:"Highland lake at 1,269m. October foliage peaks here. Boat cruises."},{t:"Shinkyo Bridge",d:"Vermillion bridge at shrine entrance. One of Japan's three finest."}],food:[{name:"Yuba (tofu skin)",note:"Nikko's specialty. Try yuba soba or yuba manju."},{name:"Grilled lake trout",note:"Freshwater char on sticks near Chuzenji. ¥400–600."}],getting_here:"Tobu Limited Express from Asakusa: ¥3,050 (~R330), 1h 50m direct. Local train: ¥1,400 (~R150), 2h 20m.",getting_around:"Nikko World Heritage Pass ¥3,000 (~R325) — return train + buses. All Area Pass ¥8,000 adds mountain buses for Chuzenji/Kegon.",budget:{daily:"¥2,000–3,000 (~R215–325)"},tips:["Visit mid-week — October weekends extremely crowded","Shrine closes 5pm — arrive early afternoon","Traffic to Chuzenji heavy on weekends — buses may be late","Kinugawa Onsen nearby has excellent hot spring hotels"]},
+{num:3,name:"Mt Fuji",jp:"富士山",lat:35.3606,lng:138.7274,nights:"Day trip / 1 night",tag:"Day 7–8",imgKey:"fuji",intro:"October is ideal for Fuji views — clear skies, cool air, autumn foliage on the lower slopes. Kawaguchiko offers the most accessible panoramas. An overnight stay means catching sunrise over Fuji reflected in still lake water.",highlights:[{t:"Lake Kawaguchiko",d:"Classic Fuji-over-water panorama. Walking trails, bicycle rental."},{t:"Chureito Pagoda",d:"Iconic pagoda with Fuji behind. 398 steps. Go at sunrise."},{t:"Oshino Hakkai",d:"Crystal-clear spring ponds at Fuji's base. Peaceful, less touristy."},{t:"Kubota Itchiku Museum",d:"Kimono art museum on lakeshore. Unexpected gem."}],food:[{name:"Houtou noodles",note:"Thick udon in miso with pumpkin. The local comfort food. ¥1,000–1,500."},{name:"Fuji spring water",note:"Filtered through volcanic rock. Exceptionally clean."}],getting_here:"Highway bus from Shinjuku: ¥2,200 (~R235), ~2h, direct. JR Fuji Excursion: ¥4,530 (~R490), ~2h, reserved seats.",getting_around:"Kawaguchiko Retro Bus loops the lake. Day pass ¥1,500 (~R160). Or rent a bicycle.",budget:{daily:"¥2,500–4,000 (~R270–430)"},tips:["Fuji most visible early morning — clouds by afternoon","October is NOT climbing season — viewing trip only","Book bus in advance for autumn season","Ryokans with onsen + Fuji view from ¥10,000/night"]},
+{num:4,name:"Kanazawa",jp:"金沢",lat:36.5613,lng:136.6562,nights:"3 nights",tag:"Days 8–11",imgKey:"kanazawa",intro:"One of Japan's best-preserved castle towns, spared from wartime bombing. Edo-period geisha quarters, samurai houses, and Kenrokuen — one of the country's three great gardens. The Sea of Japan coast means sashimi so fresh it practically jumps, at significantly lower prices than Tokyo.",highlights:[{t:"Kenrokuen Garden",d:"Top 3 garden, landscaped over two centuries. October colours extraordinary. ¥320 or free before 6am."},{t:"Higashi Chaya District",d:"Preserved geisha quarter. Teahouses, gold-leaf artisans, cafés."},{t:"Omicho Market",d:"200+ stalls since 1721. Kaisendon from ¥1,500."},{t:"21st Century Museum",d:"Circular glass building. 'Swimming Pool' installation. Free zones."},{t:"Nagamachi Samurai",d:"Earthen-walled lanes. Visit restored Nomura Residence."},{t:"Kanazawa Castle",d:"Adjacent to Kenrokuen. Photogenic Ishikawa-mon Gate. Free."}],food:[{name:"Kaisendon at Omicho",note:"Sashimi bowls — ¥1,500–2,500. Go before noon."},{name:"Gold-leaf ice cream at Hakuichi",note:"Full gold sheet on soft-serve. ¥891. Iconic."},{name:"Jibuni",note:"Duck stew with wheat gluten. Hearty, unique."},{name:"Fukumitsuya Brewery",note:"Free sake tasting. Kanazawa's oldest (1625)."}],getting_here:"Hokuriku Shinkansen: Kagayaki 2.5h ¥14,500 (~R1,560), Hakutaka 3h ¥13,600 (~R1,460). Activate Hokuriku Arch Pass (¥30,000/7 days) here — covers this journey AND later Kanazawa→Kyoto.",getting_around:"Loop Bus day pass ¥800 (~R86). Or walk — everything within 2km of the castle.",budget:{daily:"¥3,000–5,000 (~R325–540)",meal:"¥800–2,000 (~R86–215)",beer:"¥400–600 (~R43–65)"},tips:["D.T. Suzuki Museum — minimalist hidden gem","Rain common (Sea of Japan) — pack umbrella","Kenrokuen free before 6am — beautiful empty","Higashi Chaya atmospheric in evening when day-trippers leave"]},
+{num:5,name:"Takayama",jp:"高山",lat:36.1461,lng:137.252,nights:"3 nights",tag:"Days 11–14",imgKey:"takayama",intro:"Preserved Edo merchant town in the Japanese Alps. Dark wooden buildings housing sake breweries, miso shops, and craft stores operating for generations. Morning markets along the Miyagawa River are a daily ritual. Hida beef — richly marbled, intensely flavoured — available at a fraction of big-city prices.",highlights:[{t:"Sanmachi Suji",d:"Three streets of merchant houses. Sake breweries with sugidama signs."},{t:"Miyagawa Morning Market",d:"6am–noon riverside market. Best before 9am."},{t:"Takayama Jinya",d:"Only surviving Edo government outpost. ¥430."},{t:"Hida Folk Village",d:"30+ thatched farmhouses on a hillside. ¥700."},{t:"Sake Breweries",d:"Seven in town, most with free tastings."}],food:[{name:"Hida beef sushi",note:"Torch-seared wagyu on rice. ¥600–1,000 from storefronts."},{name:"Hida beef skewers",note:"Charcoal-grilled street stalls. ¥500–800."},{name:"Mitarashi dango",note:"Soy-glazed grilled rice dumplings. ¥200–300."},{name:"Sake tastings",note:"Ask for junmai daiginjo — the premium grade."}],getting_here:"Nohi Bus from Kanazawa: ¥4,200 (~R450), 2h 15m. Scenic mountain route, some stop at Shirakawa-go. Book via Japan Bus Online.",getting_around:"Old Town 10 min walk from station. Machinami Bus ¥100/ride, ¥500 day pass.",budget:{daily:"¥2,500–4,000 (~R270–430)",meal:"¥600–1,500 (~R65–160)"},tips:["Autumn Festival Oct 9–10 — spectacular but extremely crowded","Morning markets best before 9am","Green sugidama at breweries = new sake","Old town after 5pm is magical — few people, warm light"]},
+{num:6,name:"Shirakawa-go",jp:"白川郷",lat:36.2576,lng:136.9066,nights:"Day trip",tag:"Day 13",imgKey:"shirakawa",intro:"UNESCO World Heritage village of steep thatched-roof farmhouses (gassho-zukuri) in a narrow mountain valley. Built for heavy snow, roofs angled at 60 degrees. Families still live here. October surrounds the village in blazing autumn colour.",highlights:[{t:"Ogimachi Village",d:"~60 gassho-zukuri houses. 3–4 hours to explore."},{t:"Shiroyama Viewpoint",d:"15-min walk up for the classic bird's-eye photo. Go first."},{t:"Wada & Kanda Houses",d:"Largest farmhouses open to visitors. ¥300 each."},{t:"Minkaen Museum",d:"26 relocated farmhouses. Traditional crafts. ¥600."}],food:[{name:"Gohei-mochi",note:"Grilled rice cakes with walnut-miso paste."},{name:"Grilled river fish",note:"Iwana and ayu on sticks at roadside stalls."},{name:"Mountain soba",note:"Simple buckwheat noodles. Hearty after walking."}],getting_here:"Nohi Bus from Takayama: ¥2,800 (~R300), 50 min, hourly. Book return in advance.",getting_around:"Entirely walkable. Coin lockers at bus terminal ¥300–600.",budget:{daily:"¥3,000–4,000 (~R325–430)"},tips:["Observation deck first — #1 photo spot, crowded by mid-morning","Avoid October weekends — tour buses flood village","Suspension bridge into village is photogenic","Arrive 20 min early for non-reserved buses"]},
+{num:7,name:"Kyoto",jp:"京都",lat:35.0116,lng:135.7681,nights:"6 nights",tag:"Days 14–20",imgKey:"kyoto",intro:"Japan's cultural capital. Over a thousand years as imperial capital left 2,000+ temples, 17 UNESCO World Heritage Sites, and some of earth's most refined cuisine. Late October brings momiji (maple viewing) — autumn's answer to cherry blossoms. Six nights for genuine cultural immersion.",highlights:[{t:"Fushimi Inari",d:"Thousands of torii gates up Mount Inari. Go before 7am."},{t:"Kinkaku-ji",d:"Gold-covered temple in mirror pond. ¥500."},{t:"Arashiyama Bamboo",d:"Towering bamboo + Monkey Park + Togetsukyo Bridge."},{t:"Gion District",d:"Geisha quarter. Spot maiko at dusk on Hanami-koji."},{t:"Nishiki Market",d:"Five-block covered market. Kyoto's Kitchen."},{t:"Philosopher's Path",d:"2km canal walk. Stunning autumn maples."},{t:"Kiyomizu-dera",d:"Hillside temple. Autumn illuminations. ¥400."},{t:"Tea Ceremony",d:"Camellia Garden in Gion — intimate, English-friendly."}],food:[{name:"Kaiseki ryori",note:"Multi-course haute cuisine. Splurge once — ¥5,000–15,000."},{name:"Matcha at Nakamura Tokichi",note:"Soft-serve, parfaits, lattes. Kyoto is matcha's home."},{name:"Yudofu at Nanzen-ji",note:"Silky tofu in hot dashi. Surprisingly satisfying."},{name:"Nishiki Market grazing",note:"Pickles, tamago, mochi, sesame ice cream. ¥1,500–2,500."},{name:"Obanzai",note:"Kyoto home-style small plates at local izakayas."}],getting_here:"From Takayama: bus ¥4,500–6,000 (~R485–645), 4.5h. Train via Nagoya ~4h. Hokuriku Arch Pass works via Kanazawa/Tsuruga.",getting_around:"Bus day pass ¥700 (~R75). Best: rent bicycle ~¥1,000/day. Randen tram to Arashiyama is scenic.",budget:{daily:"¥4,000–7,000 (~R430–750)",meal:"¥800–2,000, kaiseki ¥5,000+",beer:"¥500–800"},tips:["Fushimi Inari at sunrise — magical vs midday crowds","Rent kimono ~¥3,000–5,000 — fun, great photos","Higashiyama in late afternoon golden hour","Autumn illuminations at Kodai-ji and Eikando","Download Kyoto City Bus app for real-time tracking"]},
+{num:8,name:"Koya-san",jp:"高野山",lat:34.2131,lng:135.5835,nights:"2 nights",tag:"Days 20–22",imgKey:"koyasan",intro:"Sacred mountaintop monastery at 800m, with 100+ Buddhist temples. Founded 816 AD. Shukubo temple stay is one of Japan's defining experiences — vegetarian cuisine, dawn meditation, and Okunoin cemetery by lantern light. The spiritual counterweight to your urban days.",highlights:[{t:"Okunoin Cemetery",d:"200,000 tombstones along 2km cedar path. Walk it at night. Unforgettable."},{t:"Kongobu-ji",d:"Head temple. Japan's largest rock garden. Matcha served inside. ¥1,000."},{t:"Danjo Garan",d:"Original monastery site. Vermillion Konpon Daito pagoda."},{t:"Temple Stay",d:"50+ temples with futons, vegetarian cuisine, morning prayers."}],food:[{name:"Shojin ryori",note:"Buddhist vegetarian — seasonal, multi-course. Included with stay."},{name:"Gomadofu",note:"Sesame tofu, silky texture. Koya-san's signature."}],getting_here:"Direct bus from Kyoto: ¥2,500–2,800 (~R270–300), 3h 20m (Apr–Nov). Or train via Osaka + Nankai + cable car. Koyasan Heritage Pass ¥2,860 from Namba.",getting_around:"Nankai bus day pass ¥830 (~R90). Town is small — walkable.",budget:{daily:"Temple stay ¥10,000–15,000 (~R1,075–1,615) pp incl meals"},tips:["Book shukubo months ahead — Ekoin and Fukuchi-in fill fast","Night Okunoin walk is genuinely unforgettable","Bring warm layers — 800m, cool October evenings","Bring cash — many places card-free","Morning prayers 6–6:30am — set alarm, worth it"]},
+{num:9,name:"Osaka",jp:"大阪",lat:34.6937,lng:135.5023,nights:"6 nights",tag:"Days 22–28",imgKey:"osaka",intro:"Japan's food capital and your departure city. Locals coined 'kuidaore' — eat until you drop. Takoyaki, okonomiyaki, kushikatsu at every turn. Warmer, louder, more down-to-earth than Tokyo. Six nights to eat everything and take optional day trips before flying home from KIX.",highlights:[{t:"Dotonbori",d:"Neon canal strip. Giant crabs, Glico Man, maximum food. Go after dark."},{t:"Osaka Castle",d:"Castle + museum + autumn park. ¥600."},{t:"Shinsekai",d:"Retro 1960s neighbourhood. Cheap kushikatsu, real atmosphere."},{t:"Kuromon Market",d:"'Osaka's Kitchen'. Walk-and-eat seafood, fruit, mochi."},{t:"Namba & Shinsaibashi",d:"Shopping arcades for blocks."},{t:"Sumiyoshi Taisha",d:"Ancient shrine, unique architecture, uncrowded."}],food:[{name:"Takoyaki",note:"Wanaka or Kukuru in Dotonbori. ¥500–600 for 6–8."},{name:"Okonomiyaki",note:"Mizuno in Namba — legendary, expect queue."},{name:"Kushikatsu",note:"Daruma in Shinsekai. Never double-dip the sauce."},{name:"Yakiniku",note:"Exceptional Korean BBQ. ¥2,000–4,000 pp."},{name:"Ichiran Ramen",note:"Solo-booth tonkotsu. Perfect late-night."}],getting_here:"From Koya-san: Nankai to Namba — local ¥930 (~R100) 2h, express ¥1,720 (~R185) 1.5h.",getting_around:"Metro day pass ¥820. Amazing Pass ¥2,800 — free entry 50+ attractions + unlimited transport. To KIX: Nankai Rapit ¥1,450 (~R156) 50 min.",budget:{daily:"¥3,000–5,000 (~R325–540)",meal:"¥500–1,500 — cheapest major city",beer:"¥400–600"},tips:["Cheapest food in Japan — eat with abandon","Dotonbori after 7pm is quintessential Osaka","Amazing Pass = incredible value","Shinsekai is gritty and authentic — don't skip","Last night: dinner overlooking Dotonbori canal"]}
 ];
-
 var optional=[
-{name:"Hiroshima",jp:"広島",lat:34.3853,lng:132.4553,tag:"Day trip from Osaka",img:"photo-1526481280693-3bfa7568e0f8",desc:"Peace Memorial Museum is essential. Combine with ferry to Miyajima Island for the floating torii gate.",transport:"Shinkansen from Osaka: ~1h 20m, ~¥10,000 return (~R1,075).",highlights:[{t:"Peace Memorial",d:"Sobering. Allow 2+ hours."},{t:"Miyajima Island",d:"30 min ferry. Floating torii gate."}]},
-{name:"Arashiyama",jp:"嵐山",lat:35.0094,lng:135.6672,tag:"Half-day from Kyoto",img:"photo-1528360983277-13d401cdc186",desc:"Bamboo grove, Monkey Park, Togetsukyo Bridge, Tenryu-ji Temple.",transport:"JR Sagano Line: 15 min, ¥240 (~R26).",highlights:[{t:"Bamboo Grove",d:"Go before 8am."},{t:"Monkey Park",d:"Wild macaques + panoramic views."}]},
-{name:"Kobe",jp:"神戸",lat:34.6901,lng:135.1956,tag:"Day trip from Osaka",img:"photo-1590559899731-a382839e5549",desc:"Famous beef, cosmopolitan port, European architecture, Chinatown.",transport:"JR from Osaka: 25 min, ¥420 (~R45).",highlights:[{t:"Kobe Beef",d:"Budget ¥5,000–15,000 for steak."},{t:"Kitano-cho",d:"Hillside mansions, harbour views."}]},
-{name:"Eiheiji",jp:"永平寺",lat:36.0922,lng:136.3508,tag:"Day trip from Kanazawa",img:"photo-1478436127897-769e1b3f0f36",desc:"Important Zen monastery founded 1244. Deep in cedar forest, atmospheric, far less touristy.",transport:"Keifuku Bus: ~1.5h, ~¥1,400 (~R150) each way.",highlights:[{t:"Temple Complex",d:"70+ buildings in ancient cedars."},{t:"Zen Atmosphere",d:"Monks in training. Some photo restrictions."}]}
+{name:"Hiroshima",jp:"広島",lat:34.3853,lng:132.4553,tag:"Day trip from Osaka",imgKey:"hiroshima",intro:"Peace Memorial Museum is essential. Combine with ferry to Miyajima Island for the floating torii gate. Budget a full day.",transport:"Shinkansen from Shin-Osaka: ~1h 20m, ~¥10,000 return (~R1,075).",highlights:[{t:"Peace Memorial",d:"Sobering, essential. Allow 2+ hours. Museum ¥200."},{t:"Miyajima Island",d:"30 min ferry. Floating torii gate, wild deer, momiji manju."}]},
+{name:"Arashiyama",jp:"嵐山",lat:35.0094,lng:135.6672,tag:"Half-day from Kyoto",imgKey:"arashiyama",intro:"Bamboo grove, Monkey Park, Togetsukyo Bridge. Perfect half-day morning trip.",transport:"JR Sagano Line: 15 min, ¥240 (~R26). Or Randen tram.",highlights:[{t:"Bamboo Grove",d:"Go before 8am for empty paths."},{t:"Monkey Park",d:"Wild macaques + panoramic Kyoto views."}]},
+{name:"Kobe",jp:"神戸",lat:34.6901,lng:135.1956,tag:"Day trip from Osaka",imgKey:"kobe",intro:"Famous beef, cosmopolitan port, European architecture, Chinatown. Only 25 min from Osaka.",transport:"JR from Osaka: 25 min, ¥420 (~R45) each way.",highlights:[{t:"Kobe Beef",d:"Budget ¥5,000–15,000 for teppanyaki steak."},{t:"Kitano-cho",d:"Hillside Western mansions, harbour views."}]},
+{name:"Eiheiji",jp:"永平寺",lat:36.0922,lng:136.3508,tag:"Day trip from Kanazawa",imgKey:"eiheiji",intro:"Soto Zen monastery founded 1244. Deep in cedar forest, atmospheric, monks train here in silence.",transport:"Keifuku Bus: ~1.5h, ~¥1,400 (~R150) each way.",highlights:[{t:"Temple Complex",d:"70+ buildings in ancient cedars."},{t:"Zen Atmosphere",d:"Working monastery. Photography restricted."}]}
 ];
-
-// Travel times between consecutive stops
-var travelTimes=["2h train","2h bus","2.5h train","2h 15m bus","50m bus","4.5h bus","3h 20m bus","1.5h train"];
-
+var travelTimes=["2h train","2h bus","2.5h shinkansen","2h 15m bus","50m bus","4.5h bus","3h 20m bus","1.5h train"];
 var markers=[],optMarkers=[],map=null,tileLayer=null,currentIdx=0;
-
-// ── THEME ──
 var theme='dark';try{theme=localStorage.getItem('jp-theme')||'dark'}catch(e){}
 document.documentElement.setAttribute('data-theme',theme);updT();
 document.getElementById('themeBtn').onclick=function(){theme=theme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',theme);try{localStorage.setItem('jp-theme',theme)}catch(e){}updT();if(map)updTiles()};
 function updT(){document.getElementById('themeBtn').textContent=theme==='dark'?'☀️':'🌙'}
-
 function tileUrl(){return theme==='dark'?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
 function updTiles(){if(tileLayer)map.removeLayer(tileLayer);tileLayer=L.tileLayer(tileUrl(),{attribution:'© OSM © CARTO',subdomains:'abcd',maxZoom:19}).addTo(map)}
-
-function unsplash(id,w){return 'https://images.unsplash.com/'+id+'?w='+w+'&q=60&auto=format&fit=crop'}
-
-// ── MAP ──
 function initMap(){
-  map=L.map('map',{zoomControl:true,scrollWheelZoom:false,zoomSnap:0.5}).setView([35.5,136.8],7);
-  updTiles();
-
-  // Route lines with travel time labels
-  for(var i=0;i<stops.length-1;i++){
-    var a=stops[i],b=stops[i+1];
-    L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:'#c0392b',weight:7,opacity:0.1}).addTo(map);
-    L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:'#c0392b',weight:2.5,opacity:0.7,dashArray:'8,6'}).addTo(map);
-    // Travel time label at midpoint
-    var midLat=(a.lat+b.lat)/2, midLng=(a.lng+b.lng)/2;
-    var label=L.divIcon({className:'',html:'<div class="travel-label">'+travelTimes[i]+'</div>',iconSize:[60,18],iconAnchor:[30,9]});
-    L.marker([midLat,midLng],{icon:label,interactive:false}).addTo(map);
-  }
-
-  stops.forEach(function(s,i){
-    var icon=L.divIcon({className:'',html:'<div style="width:30px;height:30px;border-radius:50%;background:#c0392b;border:2.5px solid rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;box-shadow:0 2px 10px rgba(192,57,43,0.5);font-family:sans-serif;">'+s.num+'</div>',iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-18]});
-    var mk=L.marker([s.lat,s.lng],{icon:icon}).addTo(map);
-    mk.bindPopup('<div class="pc"><img class="pc-img" src="'+unsplash(s.img,400)+'" alt="'+s.name+'" loading="lazy"><div class="pc-body"><div class="pc-t">'+s.name+' '+s.jp+'</div><div class="pc-s">'+s.tag+' · '+s.nights+'</div><div class="pc-d">'+s.desc.substring(0,90)+'…</div><button class="pc-btn" onclick="scrollDetail()">View details ↓</button></div></div>',{maxWidth:260,minWidth:240,padding:[0,0]});
-    mk.on('click',function(){currentIdx=i;updUI()});
-    markers.push(mk);
-  });
-
-  optional.forEach(function(s,i){
-    var icon=L.divIcon({className:'',html:'<div style="width:24px;height:24px;border-radius:50%;background:rgba(112,104,88,0.65);border:2px dashed rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#ddd;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-family:sans-serif;">✦</div>',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-14]});
-    var mk=L.marker([s.lat,s.lng],{icon:icon}).addTo(map);
-    mk.bindPopup('<div class="pc"><img class="pc-img" src="'+unsplash(s.img,400)+'" alt="'+s.name+'" loading="lazy"><div class="pc-body"><div class="pc-t">'+s.name+' '+s.jp+'</div><div class="pc-s">'+s.tag+'</div><div class="pc-d">'+s.desc.substring(0,90)+'…</div><button class="pc-btn" onclick="scrollDetail()">View details ↓</button></div></div>',{maxWidth:260,minWidth:240,padding:[0,0]});
-    mk.on('click',function(){currentIdx=stops.length+i;updUI()});
-    optMarkers.push(mk);
-  });
-
-  var all=stops.concat(optional).map(function(s){return[s.lat,s.lng]});
-  map.fitBounds(all,{padding:[60,40],maxZoom:8});
+  map=L.map('map',{zoomControl:true,scrollWheelZoom:false,zoomSnap:0.5}).setView([35.5,136.8],7);updTiles();
+  for(var i=0;i<stops.length-1;i++){var a=stops[i],b=stops[i+1];L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:'#c0392b',weight:7,opacity:0.08}).addTo(map);L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:'#c0392b',weight:2.5,opacity:0.65,dashArray:'8,6'}).addTo(map);var ml=(a.lat+b.lat)/2,mg=(a.lng+b.lng)/2;L.marker([ml,mg],{icon:L.divIcon({className:'',html:'<div class="travel-label">'+travelTimes[i]+'</div>',iconSize:[70,18],iconAnchor:[35,9]}),interactive:false}).addTo(map)}
+  stops.forEach(function(s,i){var ic=L.divIcon({className:'',html:'<div style="width:30px;height:30px;border-radius:50%;background:#c0392b;border:2.5px solid rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;box-shadow:0 2px 10px rgba(192,57,43,0.5);font-family:sans-serif">'+s.num+'</div>',iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-22]});var mk=L.marker([s.lat,s.lng],{icon:ic}).addTo(map);mk.bindPopup('<div class="pc"><img class="pc-img" src="'+imgs[s.imgKey]+'" alt="'+s.name+'" loading="lazy"><div class="pc-body"><div class="pc-t">'+s.name+' '+s.jp+'</div><div class="pc-s">'+s.tag+' · '+s.nights+'</div><div class="pc-d">'+s.intro.substring(0,100)+'…</div><button class="pc-btn" onclick="scrollDetail()">View details ↓</button></div></div>',{maxWidth:260,minWidth:250,padding:[0,0],autoPanPadding:[60,60]});mk.on('click',function(){currentIdx=i;updUI()});markers.push(mk)});
+  optional.forEach(function(s,i){var ic=L.divIcon({className:'',html:'<div style="width:24px;height:24px;border-radius:50%;background:rgba(112,104,88,0.65);border:2px dashed rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#ddd;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-family:sans-serif">✦</div>',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-18]});var mk=L.marker([s.lat,s.lng],{icon:ic}).addTo(map);mk.bindPopup('<div class="pc"><img class="pc-img" src="'+imgs[s.imgKey]+'" alt="'+s.name+'" loading="lazy"><div class="pc-body"><div class="pc-t">'+s.name+' '+s.jp+'</div><div class="pc-s">'+s.tag+'</div><div class="pc-d">'+s.intro.substring(0,100)+'…</div><button class="pc-btn" onclick="scrollDetail()">View details ↓</button></div></div>',{maxWidth:260,minWidth:250,padding:[0,0],autoPanPadding:[60,60]});mk.on('click',function(){currentIdx=stops.length+i;updUI()});optMarkers.push(mk)});
+  map.fitBounds(stops.concat(optional).map(function(s){return[s.lat,s.lng]}),{padding:[60,40],maxZoom:8});
+  setTimeout(function(){goTo(0)},800);
 }
-
-// ── PILLS ──
-function buildPills(){
-  var el=document.getElementById('pills');
-  stops.forEach(function(s,i){var p=document.createElement('button');p.className='pill';p.onclick=function(){goTo(i)};el.appendChild(p)});
-  optional.forEach(function(s,i){var p=document.createElement('button');p.className='pill opt';p.onclick=function(){goTo(stops.length+i)};el.appendChild(p)});
-}
-
-// ── NAVIGATION ──
-function updUI(){
-  var total=stops.length+optional.length;
-  var isOpt=currentIdx>=stops.length;
-  var s=isOpt?optional[currentIdx-stops.length]:stops[currentIdx];
-  document.getElementById('siNum').textContent=isOpt?'ADD-ON':'STOP '+s.num;
-  document.getElementById('siName').textContent=s.name+' '+s.jp;
-  document.getElementById('siMeta').textContent=s.tag+(s.nights?' · '+s.nights:'');
-  document.getElementById('prevBtn').disabled=currentIdx<=0;
-  document.getElementById('nextBtn').disabled=currentIdx>=total-1;
-  document.querySelectorAll('.pill').forEach(function(p,i){p.classList.toggle('active',i===currentIdx)});
-  renderDetail(currentIdx);
-}
-
-function goTo(idx){
-  currentIdx=idx;
-  var s=idx<stops.length?stops[idx]:optional[idx-stops.length];
-  if(map){
-    map.closePopup();
-    map.flyTo([s.lat,s.lng],10,{duration:1});
-    var mk=idx<stops.length?markers[idx]:optMarkers[idx-stops.length];
-    setTimeout(function(){mk.openPopup()},700);
-  }
-  updUI();
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function nav(dir){var n=currentIdx+dir;if(n>=0&&n<stops.length+optional.length)goTo(n)}
-
-function scrollDetail(){
-  document.getElementById('detailAnchor').scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-// ── DETAIL ──
+function buildPills(){var el=document.getElementById('pills');stops.forEach(function(_,i){var p=document.createElement('button');p.className='pill';p.onclick=function(){goTo(i)};el.appendChild(p)});optional.forEach(function(_,i){var p=document.createElement('button');p.className='pill opt';p.onclick=function(){goTo(stops.length+i)};el.appendChild(p)})}
+function updUI(){var isO=currentIdx>=stops.length,s=isO?optional[currentIdx-stops.length]:stops[currentIdx];document.getElementById('siNum').textContent=isO?'ADD-ON':'STOP '+s.num;document.getElementById('siName').textContent=s.name+' '+s.jp;document.getElementById('siMeta').textContent=s.tag+(s.nights?' · '+s.nights:'');document.getElementById('prevBtn').disabled=currentIdx<=0;document.getElementById('nextBtn').disabled=currentIdx>=stops.length+optional.length-1;document.querySelectorAll('.pill').forEach(function(p,i){p.classList.toggle('active',i===currentIdx)});renderDetail(currentIdx)}
+function goTo(idx){currentIdx=idx;var s=idx<stops.length?stops[idx]:optional[idx-stops.length];if(map){map.closePopup();var mapH=map.getSize().y;var offsetLat=map.containerPointToLatLng([0,0]).lat-map.containerPointToLatLng([0,mapH*0.15]).lat;map.flyTo([s.lat+offsetLat,s.lng],10,{duration:1});var mk=idx<stops.length?markers[idx]:optMarkers[idx-stops.length];setTimeout(function(){mk.openPopup()},700)}updUI();window.scrollTo({top:0,behavior:'smooth'})}
+function nav(d){var n=currentIdx+d;if(n>=0&&n<stops.length+optional.length)goTo(n)}
+function scrollDetail(){document.getElementById('detailAnchor').scrollIntoView({behavior:'smooth',block:'start'})}
 function renderDetail(idx){
-  var el=document.getElementById('detail');
-  var isOpt=idx>=stops.length;
-  var s=isOpt?optional[idx-stops.length]:stops[idx];
-  var h='';
-
-  h+='<div class="detail-header">';
-  h+='<div class="dh-title">'+(isOpt?'✦':s.num)+'. '+s.name+' <span>'+s.jp+'</span></div>';
-  h+='<div class="dh-meta">'+s.tag+(s.nights?' · '+s.nights:'')+'</div>';
-  h+='<div class="dh-badge">'+(isOpt?'Optional Add-on':'Stop '+s.num+' of 9')+'</div>';
-  h+='</div>';
-
-  h+='<img class="hero-img" src="'+unsplash(s.img,800)+'" alt="'+s.name+'" loading="lazy">';
-  h+='<div class="detail-desc">'+s.desc+'</div>';
-
-  if(s.highlights&&s.highlights.length){
-    h+='<div class="section"><div class="section-title"><span class="emoji">📍</span> What to See & Do</div>';
-    h+='<div class="highlights">';
-    s.highlights.forEach(function(hl){h+='<div class="hl-item"><b>'+hl.t+'</b>'+hl.d+'</div>'});
-    h+='</div></div>';
-  }
-
-  if(!isOpt&&s.food){
-    h+='<div class="section"><div class="section-title"><span class="emoji">🍜</span> What to Eat</div>';
-    s.food.forEach(function(f){h+='<div class="section-row">'+f+'</div>'});
-    h+='</div>';
-  }
-
-  if(!isOpt&&s.transport){
-    h+='<div class="section"><div class="section-title"><span class="emoji">🚆</span> Getting Here & Around</div>';
-    h+='<div class="section-row"><b>Arriving:</b> '+s.transport.arrive+'</div>';
-    h+='<div class="section-row"><b>Local:</b> '+s.transport.local+'</div>';
-    h+='<div class="section-row"><b>Pro tip:</b> '+s.transport.tips+'</div>';
-    h+='</div>';
-  }
-  if(isOpt&&s.transport) h+='<div class="tip-box"><b>Getting there:</b> '+s.transport+'</div>';
-
-  if(!isOpt&&s.costs){
-    h+='<div class="section"><div class="section-title"><span class="emoji">💰</span> Budget Guide</div>';
-    h+='<div class="section-row">Daily budget <span class="cost">'+s.costs.daily+'</span></div>';
-    if(s.costs.meal)h+='<div class="section-row">Typical meal <span class="cost">'+s.costs.meal+'</span></div>';
-    if(s.costs.beer)h+='<div class="section-row">Beer / drink <span class="cost">'+s.costs.beer+'</span></div>';
-    h+='</div>';
-  }
-
-  if(!isOpt&&s.tips){
-    h+='<div class="section"><div class="section-title"><span class="emoji">💡</span> Pro Tips</div>';
-    s.tips.forEach(function(t){h+='<div class="section-row">'+t+'</div>'});
-    h+='</div>';
-  }
-
-  h+='<div class="map-btn" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">↑ Back to map</div>';
-
-  var total=stops.length+optional.length;
-  h+='<div class="bottom-nav">';
+  var el=document.getElementById('detail'),isO=idx>=stops.length,s=isO?optional[idx-stops.length]:stops[idx],h='';
+  h+='<div class="detail-header"><div class="dh-eyebrow">'+(isO?'Optional Add-on':'Stop '+s.num+' of 9')+'</div><div class="dh-title">'+(isO?'✦ ':'')+s.name+' <span>'+s.jp+'</span></div><div class="dh-meta"><span class="dh-meta-item">📅 '+s.tag+'</span>'+(s.nights?'<span class="dh-meta-item">🏨 '+s.nights+'</span>':'')+'</div></div>';
+  h+='<img class="hero-img" src="'+imgs[s.imgKey]+'" alt="'+s.name+'" loading="lazy">';
+  h+='<div class="detail-intro">'+s.intro+'</div>';
+  if(s.highlights&&s.highlights.length){h+='<div class="sec"><div class="sec-head"><span class="emoji">📍</span> What to See & Do</div><div class="grid-2">';s.highlights.forEach(function(hl){h+='<div class="grid-card"><b>'+hl.t+'</b><p>'+hl.d+'</p></div>'});h+='</div></div>'}
+  if(!isO&&s.food){h+='<div class="sec"><div class="sec-head"><span class="emoji">🍜</span> What to Eat</div>';s.food.forEach(function(f){h+='<div class="list-item"><b>'+f.name+'</b><br>'+f.note+'</div>'});h+='</div>'}
+  if(!isO&&(s.getting_here||s.getting_around)){h+='<div class="sec"><div class="sec-head"><span class="emoji">🚆</span> Getting Here & Around</div>';if(s.getting_here)h+='<div class="list-item"><b>Arriving</b><br>'+s.getting_here+'</div>';if(s.getting_around)h+='<div class="list-item"><b>Local Transport</b><br>'+s.getting_around+'</div>';h+='</div>'}
+  if(isO&&s.transport)h+='<div class="sec"><div class="sec-head"><span class="emoji">🚆</span> Getting There</div><div class="list-item">'+s.transport+'</div></div>';
+  if(!isO&&s.budget){h+='<div class="sec"><div class="sec-head"><span class="emoji">💰</span> Daily Budget</div>';h+='<div class="list-item"><b>Overall</b> <span class="tag">'+s.budget.daily+'</span></div>';if(s.budget.meal)h+='<div class="list-item"><b>Typical meal</b> <span class="tag">'+s.budget.meal+'</span></div>';if(s.budget.beer)h+='<div class="list-item"><b>Beer / drink</b> <span class="tag">'+s.budget.beer+'</span></div>';h+='</div>'}
+  if(!isO&&s.tips){h+='<div class="sec"><div class="sec-head"><span class="emoji">💡</span> Insider Tips</div>';s.tips.forEach(function(t){h+='<div class="tip-card">'+t+'</div>'});h+='</div>'}
+  h+='<div class="back-map" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">↑ Back to map</div>';
+  var total=stops.length+optional.length;h+='<div class="bottom-nav">';
   if(idx>0){var p=idx-1<stops.length?stops[idx-1]:optional[idx-1-stops.length];h+='<button class="bn-btn" onclick="goTo('+(idx-1)+')">◀ '+p.name+'</button>'}
   if(idx<total-1){var n=idx+1<stops.length?stops[idx+1]:optional[idx+1-stops.length];h+='<button class="bn-btn primary" onclick="goTo('+(idx+1)+')">'+n.name+' ▶</button>'}
-  h+='</div>';
-
-  el.innerHTML=h;
+  h+='</div>';el.innerHTML=h;
 }
-
-// ── INIT ──
-if(typeof L!=='undefined'){initMap()}
-else{var b=document.createElement('script');b.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';b.onload=function(){if(typeof L!=='undefined')initMap()};document.head.appendChild(b)}
-buildPills();
-goTo(0);
-</script>
-
-</body>
-</html>
+if(typeof L!=='undefined')initMap();else{var b=document.createElement('script');b.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';b.onload=function(){if(typeof L!=='undefined')initMap()};document.head.appendChild(b)}
+buildPills();goTo(0);
+</script></body></html>
